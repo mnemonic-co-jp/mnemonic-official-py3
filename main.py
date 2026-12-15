@@ -131,6 +131,7 @@ def get_entry(id: int, action: str = '') -> EntryModel:
 
 
 class NoteEntryModel(CamelModel):
+    id: str
     title: str
     description: str
     thumbnail: str
@@ -149,6 +150,7 @@ def fetch_note_entries() -> list[NoteEntryModel]:
     if feed.get('status') != 200:
         raise HTTPException(status_code=502, detail='Connection to Note failed.')
     data = [{
+        'id': entry.id,
         'title': entry.title,
         'description': html_to_plain_text(entry.summary, skipped_link_text='続きをみる')[:100] + '...',
         'thumbnail': entry.media_thumbnail[0]['url'],

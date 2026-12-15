@@ -4,7 +4,7 @@
       <h6 class="alert-heading">技術ネタ以外のブログ記事を note にて公開しています。よろしければご覧ください。</h6>
 
       <div class="noteEntries">
-        @for (noteEntry of noteEntries(); track noteEntry.title) {
+        @for (noteEntry of noteEntries(); track noteEntry.id) {
           <div class="noteEntry card mb-2">
             <div class="d-flex flex-column flex-sm-row">
               <div class="thumbnail align-self-center">
