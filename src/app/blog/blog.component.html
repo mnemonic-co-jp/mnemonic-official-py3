@@ -1,8 +1,42 @@
-<section>
-  <p>日々の業務において技術面で躓いたりハマったりしたことがあれば、会社のアカウント（ <a href="https://twitter.com/mnemoniccojp" target="_blank">@mnemoniccojp</a> ）で逐一ツイートするようにしています。そして当ブログは、これらのツイートにフォロー追記したもの。いわゆるひとつのオウンドメディアってやつです。</p>
+@if (page() === 1 && noteEntries().length > 0) {
+  <section class="mb-5">
+    <div class="alert mt-5" role="alert">
+      <h6 class="alert-heading">技術ネタ以外のブログ記事を note にて公開しています。よろしければご覧ください。</h6>
 
-  <p>まだまだ使いづらい部分もありますが、どうか長い目で見てやってください。</p>
-</section>
+      <div class="noteEntries">
+        @for (noteEntry of noteEntries(); track noteEntry.title) {
+          <div class="noteEntry card mb-2">
+            <div class="d-flex flex-column flex-sm-row">
+              <div class="thumbnail align-self-center">
+                <a [href]="noteEntry.link" target="_blank">
+                  <img [src]="noteEntry.thumbnail" class="img-fluid rounded-start" />
+                </a>
+              </div>
+
+              <div class="content align-self-center">
+                <div class="card-body py-md-0 py-3">
+                  <h5 class="card-title"><a class="link-dark link-offset-2" [href]="noteEntry.link" target="_blank">{{ noteEntry.title }}</a></h5>
+
+                  <p class="date card-text text-body-secondary mb-1">{{ noteEntry.publishedAt | date:'yyyy年M月d日 HH:mm' }}</p>
+
+                  <p class="card-text lh-sm mb-0"><small><a class="link-dark link-offset-2" [href]="noteEntry.link" target="_blank">{{ noteEntry.description }}</a></small></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+@if (page() === 1) {
+  <section>
+    <p>日々の業務において技術面で躓いたりハマったりしたことがあれば、会社のアカウント（ <a href="https://twitter.com/mnemoniccojp" target="_blank">@mnemoniccojp</a> ）で逐一ツイートするようにしています。そして当ブログは、これらのツイートにフォロー追記したもの。いわゆるひとつのオウンドメディアってやつです。</p>
+
+    <p>まだまだ使いづらい部分もありますが、どうか長い目で見てやってください。</p>
+  </section>
+}
 
 <section>
   <h1 class="h5 mb-4">ブログ記事一覧</h1>
@@ -21,7 +55,7 @@
           <div class="flex-grow-1 ms-sm-4">
             <h3 class="title h5 mt-0 mb-1 lh-sm"><a class="link-dark link-offset-2" [routerLink]="['/blog', entry.id]">{{ entry.title }}</a></h3>
 
-            <p class="text-zinc mb-0"><small><i class="bi bi-clock me-2"></i>{{ entry.date | date:'yyyy年M月d日' }}<span class="px-3">|</span><i class="bi bi-tag-fill me-2"></i>{{ getJoinedTag(entry) }}</small></p>
+            <p class="text-zinc lh-sm mb-0"><small><i class="bi bi-clock me-2"></i>{{ entry.date | date:'yyyy年M月d日' }}<span class="px-3">|</span><i class="bi bi-tag-fill me-2"></i>{{ getJoinedTag(entry) }}</small></p>
           </div>
         </li>
       } @empty {

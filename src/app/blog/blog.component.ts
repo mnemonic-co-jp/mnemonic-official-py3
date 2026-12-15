@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpResponse } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { EntriesService } from '../shared/services/entries.service';
-import { Entry } from '../shared/models/entry.model';
+import { Entry, NoteEntry } from '../shared/models/entry.model';
 
 interface EntryRequestParams {
   sort: string;
@@ -27,12 +27,14 @@ export class BlogComponent {
   readonly keywords: string = ',ブログ';
   private entriesService = inject(EntriesService);
   entries = signal<Entry[]>([]);
+  noteEntries = signal<NoteEntry[]>([]);
   entriesAreLoading = signal<boolean>(false);
   page = signal<number>(1);
   cursors = signal<(string | null)[]>([null]);
 
   constructor() {
     this.fetchEntries();
+    this.fetchNoteEntries();
   }
 
   fetchEntries(): void {
@@ -61,6 +63,14 @@ export class BlogComponent {
     });
   }
 
+  fetchNoteEntries(): void {
+    this.entriesService.fetchNoteEntries().subscribe({
+      next: (response: NoteEntry[]) => {
+        this.noteEntries.set(response as NoteEntry[]);
+      }
+    });
+  }
+
   getJoinedTag(entry: Entry): string {
     return entry.tags.join(', ');
   }
@@ -68,5 +78,8 @@ export class BlogComponent {
   jumpTo(direction: number): void {
     this.page.update((value) => value + direction);
     this.fetchEntries();
+    if (this.page() === 1) {
+      this.fetchNoteEntries();
+    }
   }
 }

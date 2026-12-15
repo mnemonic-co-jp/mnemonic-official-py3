@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Entry, EntryPayload } from '../models/entry.model';
+import { Entry, EntryPayload, NoteEntry } from '../models/entry.model';
 
 @Injectable({
   providedIn: 'root'
@@ -18,6 +18,10 @@ export class EntriesService {
 
   get(entryId: number, isPreview: boolean = false): Observable<Entry> {
     return this.http.get<Entry>(`/api/entries/${entryId}${isPreview ? '/preview/' : ''}`);
+  }
+
+  fetchNoteEntries(): Observable<NoteEntry[]> {
+    return this.http.get<NoteEntry[]>('/api/note_entries/');
   }
 
   adminFetch(params: any): Observable<HttpResponse<Entry[]>> {

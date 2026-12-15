@@ -1,3 +1,44 @@
+.alert {
+  background-color: rgba(var(--bs-mnemonic-rgb), 0.1);
+  border-color: rgba(var(--bs-mnemonic-rgb), 0.25);
+  color: #333;
+
+  .noteEntries {
+    .noteEntry {
+      .thumbnail {
+        flex-shrink: 0;
+        width: 40%;
+
+        img {
+          width: 100%;
+          height: auto;
+          object-fit: cover;
+        }
+      }
+
+      .content {
+        flex-grow: 1;
+
+        .card-body {
+          .card-title {
+            font-size: 1rem;
+          }
+
+          .date {
+            font-size: 0.75rem;
+          }
+        }
+      }
+
+      @media (max-width: 767px) {
+        .thumbnail {
+          display: none;
+        }
+      }
+    }
+  }
+}
+
 dl.calendar {
   width: 60px;
 

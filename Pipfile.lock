@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "460d7052103668f7749aec779400beeef0de7aa864bca6a771bc262619731d67"
+            "sha256": "f09a680dc3ca2ebf25cd7947212fb27b8dd0a1c212805a9f8755665ce0bd572b"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -378,6 +378,23 @@
             "index": "pypi",
             "markers": "python_version >= '3.9'",
             "version": "==2.0.0"
+        },
+        "feedparser": {
+            "hashes": [
+                "sha256:088679b0c4b543ee211a820dd544698c76a402122eae7473c04a43425f283d06",
+                "sha256:e35e3f760151b0c3b22cac9684155cae186a233e16c49bcbc6c49e91e3131137"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.10'",
+            "version": "==6.0.14"
+        },
+        "feedparser-sgmllib": {
+            "hashes": [
+                "sha256:2cab2d43b95a954f920f18aebce7a4dbbb3f539780b127e2aa114f579821e01d",
+                "sha256:61facf2918c4389b5b00714f76c5e03431ffcd94cd1f51d657edd6cd7c396579"
+            ],
+            "markers": "python_version >= '3.10'",
+            "version": "==2.1.0"
         },
         "google-api-core": {
             "extras": [

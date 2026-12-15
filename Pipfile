@@ -19,6 +19,7 @@ jinja2 = "*"
 python-dateutil = "*"
 fastapi-camelcase = "*"
 google-auth = "*"
+feedparser = "*"
 
 [dev-packages]
 

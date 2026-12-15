@@ -17,6 +17,14 @@ export interface Entry {
   isDeleted?: boolean;
 }
 
+export interface NoteEntry {
+  title: string;
+  description: string;
+  thumbnail: string;
+  link: string;
+  publishedAt: string;
+}
+
 export interface EntryPayload {
   id?: number;
   title: string;

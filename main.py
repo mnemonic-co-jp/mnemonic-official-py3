@@ -8,12 +8,15 @@ import requests
 import yaml
 import smtplib
 import ssl
+import feedparser
 from email.mime.text import MIMEText
+from email.utils import parsedate_to_datetime
 from fastapi import FastAPI, Response, Depends, HTTPException
 from fastapi_camelcase import CamelModel
 from google.cloud import ndb, tasks_v2
 from models import Entry
 from admin import oauth_router, router as admin_router
+from utils import html_to_plain_text
 
 logger = logging.getLogger('uvicorn')
 ndb_client = ndb.Client()
@@ -38,6 +41,8 @@ with open('secret.yaml') as file:
     SECRET = yaml.safe_load(file.read())
 
 redis_client = redis.StrictRedis(**SECRET['redis'], health_check_interval=30, decode_responses=True)
+
+NOTE_RSS_URL = 'https://note.com/mnemonic_co_jp/rss'
 
 
 class QueryParams:
@@ -123,6 +128,35 @@ def get_entry(id: int, action: str = '') -> EntryModel:
     result['next'] = keys[index + 1].get().to_tiny_dict() if index < len(keys) - 1 else None
     redis_client.set(redis_key, json.dumps(result, default=str))
     return result
+
+
+class NoteEntryModel(CamelModel):
+    title: str
+    description: str
+    thumbnail: str
+    link: str
+    published_at: str
+
+
+@app.get('/api/note_entries/')
+def fetch_note_entries() -> list[NoteEntryModel]:
+    redis_key = 'note_entries'
+    result_json = redis_client.get(redis_key)
+    if result_json:
+        logger.info(f'"redis": Getting value \'{redis_key}\'')
+        return json.loads(result_json)
+    feed = feedparser.parse(NOTE_RSS_URL)
+    if feed.get('status') != 200:
+        raise HTTPException(status_code=502, detail='Connection to Note failed.')
+    data = [{
+        'title': entry.title,
+        'description': html_to_plain_text(entry.summary, skipped_link_text='続きをみる')[:100] + '...',
+        'thumbnail': entry.media_thumbnail[0]['url'],
+        'link': entry.link,
+        'published_at': parsedate_to_datetime(entry.published).isoformat()
+    } for entry in feed.entries[:3]]
+    redis_client.set(redis_key, json.dumps(data, default=str), ex=60 * 60)  # 1 時間キャッシュ
+    return data
 
 
 class InquiryModel(CamelModel):
