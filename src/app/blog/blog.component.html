@@ -1,7 +1,7 @@
 @if (page() === 1 && noteEntries().length > 0) {
   <section class="mb-5">
     <div class="alert mt-5" role="alert">
-      <h6 class="alert-heading">技術ネタ以外のブログ記事を note にて公開しています。よろしければご覧ください。</h6>
+      <h6 class="alert-heading mt-1 mb-3">技術ネタ以外のブログ記事を note にて公開しています。よろしければご覧ください。</h6>
 
       <div class="noteEntries">
         @for (noteEntry of noteEntries(); track noteEntry.id) {
