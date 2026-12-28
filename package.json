@@ -6,6 +6,7 @@
     "build": "ng build",
     "serve": "ng serve",
     "serve-open": "ng serve --open",
+    "test": "ng test",
     "run-server": "export GOOGLE_APPLICATION_CREDENTIALS=\"/Users/somin/gae_project/mnemonic-official-py3/mnemonic-official-py3-d419faeaedf9.json\"; pipenv run start",
     "browser": "sleep 5; opener http://localhost:8080/",
     "deploy": "gcloud app deploy --project mnemonic-official-py3 --version"
@@ -28,6 +29,7 @@
     "bootstrap-icons": "^1.13.1",
     "date-fns": "^4.1.0",
     "esbuild": "0.28.0",
+    "fslightbox-angular": "^1.1.2",
     "marked": "^18.0.0",
     "ng-recaptcha": "^13.2.1",
     "ngx-markdown": "^22.0.2",

@@ -1,0 +1,75 @@
+.card {
+  background-color: rgba(#fff, 0.5);
+  border-color: rgba(var(--bs-mnemonic-rgb), 0.5);
+  color: #333;
+}
+
+.workBody {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.thumbnails {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .workBody {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "text thumbs"
+      "cta thumbs";
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+
+  .workText {
+    grid-area: text;
+  }
+
+  .thumbnails {
+    grid-area: thumbs;
+  }
+
+  .workCta {
+    grid-area: cta;
+    align-self: end;
+  }
+}
+
+.thumbnail {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  &:hover img,
+  &:focus-visible img {
+    opacity: 0.75;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-mnemonic);
+    outline-offset: 2px;
+  }
+}
+
+.alert {
+  background-color: rgba(var(--bs-mnemonic-rgb), 0.1);
+  border-color: rgba(var(--bs-mnemonic-rgb), 0.25);
+  color: #333;
+}

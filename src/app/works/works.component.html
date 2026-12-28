@@ -1,0 +1,55 @@
+<section>
+  <h2>手がけたもの。いわゆる「実績」など</h2>
+
+  <p>株式会社ニーモニックがこれまでに手がけた案件（の一部）です。課題の整理から実装、運用・改善まで、クライアントやユーザの目的に寄り添う Web サービス、システム開発の実績をご紹介します。</p>
+
+  <p><span class="fw-medium">これ以外にもたくさん</span> あったりしますが、クローズドな BtoB 向けの案件が多いため、代表的なものに留めています。</p>
+</section>
+
+<section>
+  @for (work of works; track work.title) {
+    <div class="card mb-3">
+      <div class="card-body px-4">
+        <h3 class="h5 mt-2 mb-4">{{ work.title }}</h3>
+
+        <div class="workBody">
+          <div class="workText">
+            <p class="text-secondary lh-sm"><small>クライアント: {{ work.client }}</small></p>
+
+            @for (description of work.description; track description) {
+              <p class="lh-sm"><small>{{ description }}</small></p>
+            }
+
+            @if (work.link) {
+              <p class="lh-sm"><small><i class="bi bi-box-arrow-up-right text-secondary me-2"></i><a href="{{ work.link.url }}" target="_blank">{{ work.link.text }}</a></small></p>
+            }
+          </div>
+
+          <ul class="thumbnails list-unstyled">
+            @for (image of work.images; track image.src) {
+              <li>
+                <button type="button" class="thumbnail" (click)="openLightbox(image.src)" [attr.aria-label]="image.alt + 'を拡大表示'">
+                  <img class="border" [src]="image.thumb" [alt]="image.alt" />
+                </button>
+              </li>
+            }
+          </ul>
+
+          <a class="btn btn-outline-mnemonic btn-sm w-100 workCta" routerLink="/inquiry">類似案件のご相談</a>
+        </div>
+      </div>
+    </div>
+  }
+</section>
+
+<section>
+  <h2>お問い合わせ</h2>
+
+  <div class="alert d-md-flex align-items-center justify-content-between">
+    <p class="mb-0">ご相談やお見積りはお気軽にお問い合わせください。</p>
+
+    <a class="btn btn-mnemonic mt-3 mt-md-0" routerLink="/inquiry">お問い合わせフォームへ</a>
+  </div>
+</section>
+
+<fslightbox [toggler]="toggler()" [slide]="slide()" [sources]="sources()"></fslightbox>

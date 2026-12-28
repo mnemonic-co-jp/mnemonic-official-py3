@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { BaseComponent } from './base/base.component';
 import { HomeComponent } from './home/home.component';
 import { AboutComponent } from './about/about.component';
+import { WorksComponent } from './works/works.component';
 import { BlogComponent } from './blog/blog.component';
 import { BlogDetailComponent } from './blog-detail/blog-detail.component';
 import { InquiryComponent } from './inquiry/inquiry.component';
@@ -15,6 +16,7 @@ export const routes: Routes = [
   { path: '', component: BaseComponent, children: [
     { path: '', component: HomeComponent },
     { path: 'about', component: AboutComponent },
+    { path: 'works', component: WorksComponent },
     { path: 'blog', component: BlogComponent },
     { path: 'blog/:id', component: BlogDetailComponent },
     { path: 'blog/:id/:action', component: BlogDetailComponent },
