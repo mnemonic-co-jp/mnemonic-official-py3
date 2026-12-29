@@ -4,6 +4,23 @@
 runtime: python315
 entrypoint: uvicorn main:app --port=${PORT} --no-access-log
 
+# 画面の大半は static_files。インスタンスを使うのは API と task だけ。
+# 公開サイトなので 1 台は常時起動し、コールドスタート（実測 3〜10 秒）を避ける。
+# F1 の無料枠は 28 時間/日なので、常時 1 台なら枠内に収まる。
+# max_instances は 2025 年 3 月以降の既定値 20 を明示的に抑え、急な負荷やボットでの課金を防ぐ。
+instance_class: F1
+automatic_scaling:
+  min_instances: 1
+  max_instances: 2
+  min_idle_instances: 0
+  max_idle_instances: 1
+  max_concurrent_requests: 20
+  target_cpu_utilization: 0.75
+  target_throughput_utilization: 0.8
+
+inbound_services:
+- warmup
+
 handlers:
 - url: /favicon\.ico
   static_files: dist/mnemonic-official-py3/browser/favicon.ico
@@ -11,6 +28,8 @@ handlers:
 - url: /ads\.txt
   static_files: dist/mnemonic-official-py3/browser/ads.txt
   upload: ads\.txt
+- url: /_ah/warmup
+  script: auto
 - url: /admin/api/(.+)
   script: auto
   secure: always

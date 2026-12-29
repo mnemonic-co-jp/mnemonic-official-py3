@@ -103,6 +103,15 @@ class EntryModel(CamelModel):
     next: TinyEntryModel | None = None
 
 
+@app.get('/_ah/warmup')
+def warmup() -> dict[str, str]:
+    try:
+        redis_client.ping()
+    except Exception as e:
+        logger.warning(e)
+    return {'status': 'ok'}
+
+
 @app.get('/api/entries/')
 def fetch_entries(response: Response, params: QueryParams = Depends(QueryParams)) -> list[EntryModel]:
     return fetched_response(Entry.query().filter(Entry.is_published == True, Entry.is_deleted == False), params, response)
