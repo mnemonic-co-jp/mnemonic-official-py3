@@ -240,18 +240,21 @@ a {
 
 .pain-grid,
 .solve-grid,
+.host-grid,
 .case-list {
   display: grid;
   gap: 20px;
 }
 
 .pain-grid,
-.solve-grid {
+.solve-grid,
+.host-grid {
   grid-template-columns: repeat(3, 1fr);
 }
 
 .pain-grid article,
 .solve-grid article,
+.host-grid article,
 .case-list article,
 .steps li {
   background: var(--white);
@@ -278,12 +281,14 @@ a {
 
 .section-muted .pain-grid article,
 .section-muted .solve-grid article,
+.section-muted .host-grid article,
 .section-muted .case-list article {
   background: var(--paper);
 }
 
 .pain-grid h3,
 .solve-grid h3,
+.host-grid h3,
 .case-list h3,
 .steps h3 {
   margin: 0 0 10px;
@@ -293,6 +298,7 @@ a {
 
 .pain-grid p,
 .solve-grid p,
+.host-grid p,
 .case-list p,
 .steps p,
 .about p {
@@ -467,6 +473,7 @@ a {
   .hero-cards,
   .pain-grid,
   .solve-grid,
+  .host-grid,
   .case-list,
   .about {
     grid-template-columns: 1fr;
