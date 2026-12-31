@@ -4,7 +4,7 @@
 runtime: python315
 entrypoint: uvicorn main:app --port=${PORT} --no-access-log
 
-# 画面の大半は static_files。インスタンスを使うのは API と task だけ。
+# 静的アセットは static_files。HTML はメタ情報とリダイレクトのためアプリで返す。
 # 公開サイトなので 1 台は常時起動し、コールドスタート（実測 3〜10 秒）を避ける。
 # F1 の無料枠は 28 時間/日なので、常時 1 台なら枠内に収まる。
 # max_instances は 2025 年 3 月以降の既定値 20 を明示的に抑え、急な負荷やボットでの課金を防ぐ。
@@ -28,6 +28,12 @@ handlers:
 - url: /ads\.txt
   static_files: dist/mnemonic-official-py3/browser/ads.txt
   upload: ads\.txt
+- url: /robots\.txt
+  script: auto
+  secure: always
+- url: /sitemap\.xml
+  script: auto
+  secure: always
 - url: /_ah/warmup
   script: auto
 - url: /admin/api/(.+)
@@ -37,12 +43,8 @@ handlers:
   script: auto
   secure: always
 - url: /lp
-  static_files: dist/mnemonic-official-py3/browser/lp/index.html
-  upload: lp/index\.html
+  script: auto
   secure: always
-  http_headers:
-    Strict-Transport-Security: max-age=31536000; includeSubDomains
-    X-Frame-Options: DENY
 - url: /lp/
   static_files: dist/mnemonic-official-py3/browser/lp/index.html
   upload: lp/index\.html
@@ -57,13 +59,21 @@ handlers:
   http_headers:
     Strict-Transport-Security: max-age=31536000; includeSubDomains
     X-Frame-Options: DENY
-- url: /(.+)\.(txt|css|js|png|svg|jpg|gif|eot|ttf|woff)
+    Cache-Control: public, max-age=604800
+- url: /(.+)\.(js|css)
   static_files: dist/mnemonic-official-py3/browser/\1.\2
   upload: (.+)
   secure: always
+  http_headers:
+    Cache-Control: public, max-age=31536000, immutable
+- url: /(.+)\.(txt|png|svg|jpg|jpeg|gif|webp|ico|eot|ttf|woff|woff2)
+  static_files: dist/mnemonic-official-py3/browser/\1.\2
+  upload: (.+)
+  secure: always
+  http_headers:
+    Cache-Control: public, max-age=604800
 - url: /(.+)?
-  static_files: dist/mnemonic-official-py3/browser/index.html
-  upload: index\.html
+  script: auto
   secure: always
   http_headers:
     Strict-Transport-Security: max-age=31536000; includeSubDomains

@@ -28,6 +28,7 @@ main {
     section {
       margin-top: 60px;
 
+      h1,
       h2 {
         font-size: 20px;
         line-height: 1.4;
@@ -45,6 +46,7 @@ main {
     header {
       margin: 60px 0 30px;
 
+      h1,
       .h1 {
         color: #000;
         font-size: 28px;
@@ -60,6 +62,7 @@ main {
       section {
         margin-top: 30px;
   
+        h1,
         h2 {
           font-size: 18px;
         }
@@ -68,6 +71,7 @@ main {
       header {
         margin-top: 30px;
   
+        h1,
         .h1 {
           font-size: 24px;
         }

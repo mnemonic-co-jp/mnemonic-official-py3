@@ -16,6 +16,7 @@ const NUM_OF_ENTRIES = 5;
 export class HomeComponent {
   readonly name: string = 'home';
   readonly title: string = '';
+  readonly description: string = '株式会社ニーモニックは、小林宗明が代表をつとめる小さな開発会社です。ウェブサイト制作とシステム開発を手がけています。';
   private entriesService = inject(EntriesService);
   entries = signal<Entry[]>([]);
   entriesAreLoading = signal<boolean>(false);

@@ -1,5 +1,5 @@
 <section>
-  <h2>手がけたもの。いわゆる「実績」など</h2>
+  <h1>手がけたもの。いわゆる「実績」など</h1>
 
   <p>株式会社ニーモニックがこれまでに手がけた案件（の一部）です。課題の整理から実装、運用・改善まで、クライアントやユーザの目的に寄り添う Web サービス、システム開発の実績をご紹介します。</p>
 
@@ -29,7 +29,7 @@
             @for (image of work.images; track image.src) {
               <li>
                 <button type="button" class="thumbnail" (click)="openLightbox(image.src)" [attr.aria-label]="image.alt + 'を拡大表示'">
-                  <img class="border" [src]="image.thumb" [alt]="image.alt" />
+                  <img class="border" [src]="image.thumb" [alt]="image.alt" loading="lazy" />
                 </button>
               </li>
             }

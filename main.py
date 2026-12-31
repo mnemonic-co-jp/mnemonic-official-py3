@@ -11,12 +11,21 @@ import ssl
 import feedparser
 from email.mime.text import MIMEText
 from email.utils import parsedate_to_datetime
-from fastapi import FastAPI, Response, Depends, HTTPException
+from fastapi import FastAPI, Request, Response, Depends, HTTPException
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi_camelcase import CamelModel
 from google.cloud import ndb, tasks_v2
 from models import Entry
 from admin import oauth_router, router as admin_router
 from utils import html_to_plain_text
+from seo import (
+    canonical_host_redirect,
+    index_html_available,
+    legacy_redirect,
+    render_index_html,
+    robots_txt,
+    sitemap_xml,
+)
 
 logger = logging.getLogger('uvicorn')
 ndb_client = ndb.Client()
@@ -33,7 +42,7 @@ async def create_context():
     with ndb_client.context():
         yield
 
-app = FastAPI(dependencies=[Depends(create_context)])
+app = FastAPI(dependencies=[Depends(create_context)], redirect_slashes=False)
 app.include_router(oauth_router)
 app.include_router(admin_router)
 
@@ -46,16 +55,17 @@ NOTE_RSS_URL = 'https://note.com/mnemonic_co_jp/rss'
 
 
 class QueryParams:
-    def __init__(self, sort: str = None, fields: str = None, limit: int = None, cursor: str = None) -> None:
+    def __init__(self, sort: str = None, fields: str = None, limit: int = None, cursor: str = None, offset: int = None) -> None:
         self.orders = sort.split(',') if sort else None
         self.include = fields.split(',') if fields else None
         self.limit = limit
+        self.offset = offset or 0
         self.start_cursor = ndb.Cursor(urlsafe=cursor) if cursor else None
 
     def get_keystring(self) -> str:
         order_string = ','.join(self.orders) if self.orders else ''
         include_string = ','.join(self.include) if self.include else ''
-        return f'{order_string}:{include_string}:{self.limit}:{str(self.start_cursor.urlsafe(), 'utf8') if self.start_cursor else ''}'
+        return f'{order_string}:{include_string}:{self.limit}:{self.offset}:{str(self.start_cursor.urlsafe(), 'utf8') if self.start_cursor else ''}'
 
 
 def fetched_response(query: ndb.query.Query, params: QueryParams, response: Response) -> list[dict]:
@@ -70,7 +80,7 @@ def fetched_response(query: ndb.query.Query, params: QueryParams, response: Resp
     if params.orders:
         query = query.order(*params.orders)
     if params.limit:
-        entries, cursor, more = query.fetch_page(params.limit, start_cursor=params.start_cursor)
+        entries, cursor, more = query.fetch_page(params.limit, start_cursor=params.start_cursor, offset=params.offset)
         if more:
             response.headers['X-Next-Cursor'] = str(cursor.urlsafe(), 'utf8')
         data = [e.to_dict(include=params.include) for e in entries]
@@ -120,14 +130,14 @@ def fetch_entries(response: Response, params: QueryParams = Depends(QueryParams)
 @app.get('/api/entries/{id}')
 @app.get('/api/entries/{id}/{action}')
 def get_entry(id: int, action: str = '') -> EntryModel:
+    if action == 'preview':
+        raise HTTPException(status_code=404, detail='その記事は存在しません。')
     redis_key = f'entry:{id}'
     result_json = redis_client.get(redis_key)
     if result_json:
         logger.info(f'"redis": Getting value \'{redis_key}\'')
         return json.loads(result_json)
     entry = Entry.get_by_id(id)
-    if action == 'preview':
-        return entry.to_dict()
     if not entry or not entry.is_published or entry.is_deleted:
         raise HTTPException(status_code=404, detail='その記事は存在しません。')
     keys = Entry.fetch_all_sorted_keys()
@@ -235,3 +245,106 @@ def send_inquiry_mail(payload: InquiryModel) -> None:
 @app.post('/task/inquiry/send_mail/')
 def post_send_inquiry_mail(payload: InquiryModel) -> None:
     send_inquiry_mail(payload)
+
+
+def query_map(request: Request) -> dict[str, list[str]]:
+    query: dict[str, list[str]] = {}
+    for key, value in request.query_params.multi_items():
+        query.setdefault(key, []).append(value)
+    return query
+
+
+def published_entry_for_seo(entry_id: int) -> dict | None:
+    entry = Entry.get_by_id(entry_id)
+    if not entry or not entry.is_published or entry.is_deleted:
+        return None
+    data = entry.to_dict()
+    if data.get('date'):
+        data['date'] = data['date'].isoformat()
+    return data
+
+
+@app.middleware('http')
+async def redirect_www_host(request: Request, call_next):
+    target = canonical_host_redirect(request.headers.get('host', ''), request.url.path, request.url.query)
+    if target:
+        return RedirectResponse(target, status_code=301)
+    return await call_next(request)
+
+
+@app.api_route('/robots.txt', methods=['GET', 'HEAD'])
+def get_robots_txt() -> PlainTextResponse:
+    return PlainTextResponse(robots_txt(), media_type='text/plain; charset=utf-8', headers={
+        'Cache-Control': 'public, max-age=86400',
+    })
+
+
+@app.api_route('/sitemap.xml', methods=['GET', 'HEAD'])
+def get_sitemap_xml() -> Response:
+    entries = []
+    for entry in Entry.query().filter(Entry.is_published == True, Entry.is_deleted == False).order(-Entry.date):
+        item = {'id': entry.key.id()}
+        stamp = entry.updated_at or entry.date
+        if stamp:
+            item['date'] = stamp.isoformat()
+        entries.append(item)
+    return Response(sitemap_xml(entries), media_type='application/xml; charset=utf-8', headers={
+        'Cache-Control': 'public, max-age=3600',
+    })
+
+
+@app.api_route('/page/about', methods=['GET', 'HEAD'])
+@app.api_route('/page/about/', methods=['GET', 'HEAD'])
+def redirect_legacy_about() -> RedirectResponse:
+    return RedirectResponse('/about', status_code=301)
+
+
+@app.api_route('/lp', methods=['GET', 'HEAD'])
+def redirect_lp() -> RedirectResponse:
+    return RedirectResponse('/lp/', status_code=301)
+
+
+def html_response(request: Request) -> HTMLResponse | RedirectResponse:
+    if not index_html_available():
+        raise HTTPException(status_code=503, detail='Frontend build is not available.')
+    path = request.url.path
+    redirect_to = legacy_redirect(path)
+    if redirect_to:
+        if request.url.query:
+            redirect_to = f'{redirect_to}?{request.url.query}'
+        return RedirectResponse(redirect_to, status_code=301)
+    entry = None
+    blog_match = re_blog_id(path)
+    if blog_match:
+        entry = published_entry_for_seo(blog_match)
+    html = render_index_html(path, query_map(request), entry)
+    headers = {
+        'Cache-Control': 'public, max-age=600',
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+        'X-Frame-Options': 'DENY',
+    }
+    if path.startswith('/admin') or path.rstrip('/').endswith('/preview'):
+        headers['X-Robots-Tag'] = 'noindex, nofollow'
+    # 存在しない URL も 200 のまま返す（ソフト 404 を維持）
+    return HTMLResponse(html, status_code=200, headers=headers)
+
+
+def re_blog_id(path: str) -> int | None:
+    normalized = path.rstrip('/') or '/'
+    if normalized.startswith('/blog/') and normalized.count('/') == 2:
+        maybe_id = normalized.split('/')[2]
+        if maybe_id.isdigit():
+            return int(maybe_id)
+    return None
+
+
+@app.api_route('/', methods=['GET', 'HEAD'], response_model=None)
+def get_home(request: Request) -> HTMLResponse | RedirectResponse:
+    return html_response(request)
+
+
+@app.api_route('/{path:path}', methods=['GET', 'HEAD'], response_model=None)
+def get_spa_page(path: str, request: Request) -> HTMLResponse | RedirectResponse:
+    if path.startswith(('api/', 'admin/api/', 'task/')):
+        raise HTTPException(status_code=404, detail='Not Found')
+    return html_response(request)

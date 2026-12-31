@@ -9,7 +9,7 @@
             <div class="d-flex flex-column flex-sm-row">
               <div class="thumbnail align-self-center">
                 <a [href]="noteEntry.link" target="_blank">
-                  <img [src]="noteEntry.thumbnail" class="img-fluid rounded-start" />
+                  <img [src]="noteEntry.thumbnail" [alt]="noteEntry.title" class="img-fluid rounded-start" loading="lazy" />
                 </a>
               </div>
 
@@ -67,7 +67,7 @@
       @if (page() > 1) {
         <li (click)="jumpTo(-1)"><button class="btn btn-sm btn-link p-0"><i class="bi bi-chevron-double-left me-2"></i>前のページ</button></li>
       }
-      @if (cursors().length >= page() + 1) {
+      @if (hasNextPage()) {
         <li class="text-end ms-auto" (click)="jumpTo(1)"><button class="btn btn-sm btn-link p-0">次のページ<i class="bi bi-chevron-double-right ms-2"></i></button></li>
       }
     </ul>

@@ -24,7 +24,7 @@ interface Inquiry {
 export class InquiryComponent {
   readonly name: string = 'inquiry';
   readonly title: string = 'お問い合わせ';
-  readonly description: string = 'お問い合わせページです。';
+  readonly description: string = 'ウェブサイト制作やシステム開発のご相談は、株式会社ニーモニックのお問い合わせフォームからどうぞ。';
   readonly keywords: string = ',問合せ,問い合わせ,お問合せ,お問い合わせ';
   private http = inject(HttpClient);
   private recaptchaV3Service = inject(ReCaptchaV3Service);

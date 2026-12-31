@@ -1,15 +1,16 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpResponse } from '@angular/common/http';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { EntriesService } from '../shared/services/entries.service';
+import { SeoService } from '../shared/services/seo.service';
 import { Entry, NoteEntry } from '../shared/models/entry.model';
 
 interface EntryRequestParams {
   sort: string;
   fields: string;
   limit: number;
-  cursor?: string;
+  offset: number;
 }
 
 const PER_PAGE = 20;
@@ -23,18 +24,35 @@ const PER_PAGE = 20;
 export class BlogComponent {
   readonly name: string = 'blog';
   readonly title: string = 'ブログ記事一覧';
-  readonly description: string = 'ブログ記事一覧のページです。';
+  readonly description: string = '業務でつまずいた技術的な問題と、その解決の記録です。株式会社ニーモニックの技術ブログ。';
   readonly keywords: string = ',ブログ';
   private entriesService = inject(EntriesService);
+  private seo = inject(SeoService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   entries = signal<Entry[]>([]);
   noteEntries = signal<NoteEntry[]>([]);
   entriesAreLoading = signal<boolean>(false);
   page = signal<number>(1);
-  cursors = signal<(string | null)[]>([null]);
+  hasNextPage = signal<boolean>(false);
 
   constructor() {
-    this.fetchEntries();
-    this.fetchNoteEntries();
+    this.route.queryParamMap.subscribe((params) => {
+      const rawPage = Number(params.get('page') || '1');
+      const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+      this.page.set(page);
+      this.seo.apply({
+        title: page === 1 ? this.title : `ブログ記事一覧（${page}ページ目）`,
+        description: this.description,
+        path: page === 1 ? '/blog' : `/blog?page=${page}`,
+      });
+      this.fetchEntries();
+      if (page === 1) {
+        this.fetchNoteEntries();
+      } else {
+        this.noteEntries.set([]);
+      }
+    });
   }
 
   fetchEntries(): void {
@@ -43,21 +61,13 @@ export class BlogComponent {
       sort: '-date',
       fields: 'title,date,tags',
       limit: PER_PAGE,
+      offset: (this.page() - 1) * PER_PAGE,
     };
-    const cursor = this.cursors()[this.page() - 1];
-    if (cursor) {
-      params.cursor = cursor;
-    }
     this.entriesService.fetch(params).subscribe({
       next: (response: HttpResponse<Entry[]>) => {
         this.entries.set(response.body as Entry[]);
+        this.hasNextPage.set(Boolean(response.headers.get('X-Next-Cursor')));
         this.entriesAreLoading.set(false);
-        const nextCursor = response.headers.get('X-Next-Cursor');
-        if (nextCursor) {
-          if (!this.cursors()[this.page() - 2]) {
-            this.cursors.update((value) => [...value, nextCursor]);
-          }
-        }
       },
       error: () => this.entriesAreLoading.set(false),
     });
@@ -76,10 +86,12 @@ export class BlogComponent {
   }
 
   jumpTo(direction: number): void {
-    this.page.update((value) => value + direction);
-    this.fetchEntries();
-    if (this.page() === 1) {
-      this.fetchNoteEntries();
+    const nextPage = this.page() + direction;
+    if (nextPage < 1) {
+      return;
     }
+    this.router.navigate(['/blog'], {
+      queryParams: nextPage === 1 ? {} : { page: nextPage },
+    });
   }
 }

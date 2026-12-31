@@ -13,7 +13,7 @@ import { works } from './works.component.data';
 export class WorksComponent {
   readonly name: string = 'works';
   readonly title: string = '制作実績';
-  readonly description: string = '制作実績のページです。';
+  readonly description: string = '太陽光発電所オーナー向けポータルや認証システムなど、株式会社ニーモニックが手がけた制作実績です。';
   readonly keywords: string = ',制作実績,' + works.map(work => work.title).join(',');
   works = works;
   toggler = signal<boolean>(false);

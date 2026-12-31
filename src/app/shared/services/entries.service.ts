@@ -16,8 +16,8 @@ export class EntriesService {
     });
   }
 
-  get(entryId: number, isPreview: boolean = false): Observable<Entry> {
-    return this.http.get<Entry>(`/api/entries/${entryId}${isPreview ? '/preview/' : ''}`);
+  get(entryId: number): Observable<Entry> {
+    return this.http.get<Entry>(`/api/entries/${entryId}`);
   }
 
   fetchNoteEntries(): Observable<NoteEntry[]> {
