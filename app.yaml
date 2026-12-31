@@ -36,6 +36,27 @@ handlers:
 - url: /(api|task)/(.+)
   script: auto
   secure: always
+- url: /lp
+  static_files: dist/mnemonic-official-py3/browser/lp/index.html
+  upload: lp/index\.html
+  secure: always
+  http_headers:
+    Strict-Transport-Security: max-age=31536000; includeSubDomains
+    X-Frame-Options: DENY
+- url: /lp/
+  static_files: dist/mnemonic-official-py3/browser/lp/index.html
+  upload: lp/index\.html
+  secure: always
+  http_headers:
+    Strict-Transport-Security: max-age=31536000; includeSubDomains
+    X-Frame-Options: DENY
+- url: /lp/(.*)
+  static_files: dist/mnemonic-official-py3/browser/lp/\1
+  upload: lp/(.*)
+  secure: always
+  http_headers:
+    Strict-Transport-Security: max-age=31536000; includeSubDomains
+    X-Frame-Options: DENY
 - url: /(.+)\.(txt|css|js|png|svg|jpg|gif|eot|ttf|woff)
   static_files: dist/mnemonic-official-py3/browser/\1.\2
   upload: (.+)
